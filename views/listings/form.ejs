@@ -1,0 +1,55 @@
+<form method="POST" action="<%= action %>" enctype="multipart/form-data" class="needs-validation" novalidate>
+  <div class="mb-3">
+    <label for="title" class="form-label">Title</label>
+    <input id="title" name="listing[title]" value="<%= listing.title %>" maxlength="150" class="form-control" required>
+    <div class="invalid-feedback">Enter a title.</div>
+  </div>
+  <div class="mb-3">
+    <label for="description" class="form-label">Description</label>
+    <textarea id="description" name="listing[description]" maxlength="5000" class="form-control" required><%= listing.description %></textarea>
+    <div class="invalid-feedback">Enter a description.</div>
+  </div>
+  <% if (typeof previewImage === "string" && previewImage) { %>
+    <img src="<%= previewImage %>" class="listing-preview mb-3" alt="Current listing photo">
+  <% } %>
+  <div class="mb-3">
+    <label for="image" class="form-label">Upload a photo</label>
+    <input type="file" id="image" name="image" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" aria-describedby="image-help">
+    <div id="image-help" class="form-text">JPEG, PNG, WebP or GIF, up to 5 MB.</div>
+  </div>
+  <div class="mb-3">
+    <label for="image-url" class="form-label">Photo URL</label>
+    <input type="url" id="image-url" name="listing[image][url]" class="form-control" placeholder="https://">
+    <div class="form-text">Optional. A file upload takes precedence over a URL.</div>
+    <div class="invalid-feedback">Enter a valid photo URL.</div>
+  </div>
+  <div class="row">
+    <div class="mb-3 col-sm-6">
+      <label for="price" class="form-label">Nightly price (₹)</label>
+      <input type="number" id="price" name="listing[price]" value="<%= listing.price %>" min="0" step="any" class="form-control" required>
+      <div class="invalid-feedback">Enter a price of ₹0 or more.</div>
+    </div>
+    <div class="mb-3 col-sm-6">
+      <label for="category" class="form-label">Category</label>
+      <select id="category" name="listing[category]" class="form-select">
+        <option value="">Select a category</option>
+        <% for (const category of categories) { %>
+          <option <%= listing.category === category ? "selected" : "" %>><%= category %></option>
+        <% } %>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="mb-3 col-sm-6">
+      <label for="location" class="form-label">Location</label>
+      <input id="location" name="listing[location]" value="<%= listing.location %>" maxlength="100" class="form-control" required>
+      <div class="invalid-feedback">Enter a location.</div>
+    </div>
+    <div class="mb-3 col-sm-6">
+      <label for="country" class="form-label">Country</label>
+      <input id="country" name="listing[country]" value="<%= listing.country %>" maxlength="100" class="form-control" required>
+      <div class="invalid-feedback">Enter a country.</div>
+    </div>
+  </div>
+  <button class="btn btn-dark add-btn"><%= submitLabel %></button>
+</form>

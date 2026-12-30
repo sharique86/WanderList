@@ -1,0 +1,70 @@
+<% layout("layouts/boilerplate") %>
+
+<article class="mx-auto my-4 listing-form">
+  <h1 class="h3"><%= listing.title %></h1>
+  <img src="<%= listing.image?.url || fallbackImage %>" class="card-img-top show-img mb-3" alt="<%= listing.title %>">
+  <% if (listing.owner) { %><p>Hosted by <%= listing.owner.username %></p><% } %>
+  <p><%= listing.description %></p>
+  <p>₹<%= Number(listing.price).toLocaleString("en-IN") %> per night</p>
+  <p><%= listing.location %>, <%= listing.country %></p>
+
+  <% if (owns(listing.owner, currentUser)) { %>
+    <div class="btns mb-3">
+      <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark edit-btn">Edit</a>
+      <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+        <button class="btn btn-dark">Delete listing</button>
+      </form>
+    </div>
+  <% } %>
+
+  <section class="border-top pt-3">
+    <h2 class="h4">Reviews</h2>
+    <% if (currentUser) { %>
+      <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation mb-4" novalidate>
+        <fieldset class="mb-3">
+          <legend class="form-label">Rating</legend>
+          <div class="rating-options">
+            <% for (let rating = 1; rating <= 5; rating++) { %>
+              <input class="btn-check" type="radio" name="review[rating]" id="rating-<%= rating %>" value="<%= rating %>" <%= rating === 5 ? "checked" : "" %> required>
+              <label class="btn btn-outline-dark" for="rating-<%= rating %>"><%= rating %> <span aria-hidden="true">★</span></label>
+            <% } %>
+          </div>
+        </fieldset>
+        <div class="mb-3">
+          <label for="comment" class="form-label">Comment</label>
+          <textarea name="review[comment]" id="comment" rows="3" maxlength="2000" class="form-control" required></textarea>
+          <div class="invalid-feedback">Enter a review comment.</div>
+        </div>
+        <button class="btn btn-outline-dark">Post review</button>
+      </form>
+    <% } else { %>
+      <p><a href="/login?listing=<%= listing._id %>">Log in</a> to leave a review.</p>
+    <% } %>
+    <% if (!listing.reviews.length) { %><p>No reviews yet.</p><% } %>
+    <% for (const review of listing.reviews) { %>
+      <div class="card review-card mb-3">
+        <div class="card-body">
+          <h3 class="h6"><%= review.author?.username || "Anonymous" %></h3>
+          <p aria-label="<%= review.rating %> out of 5 stars"><span aria-hidden="true"><%= "★".repeat(review.rating || 0) %></span></p>
+          <p><%= review.comment %></p>
+          <% if (owns(review.author, currentUser)) { %>
+            <form method="POST" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+              <button class="btn btn-sm btn-dark">Delete review</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="border-top pt-3">
+    <h2 class="h4">Location</h2>
+    <% if (mapboxPublicToken && listing.geometry?.coordinates?.length === 2) { %>
+      <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.18.1/mapbox-gl.css">
+      <div id="listing-map" data-token="<%= mapboxPublicToken %>" data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>" data-title="<%= listing.title %>" data-location="<%= [listing.location, listing.country].filter(Boolean).join(', ') %>" aria-label="Map of <%= listing.location %>"></div>
+      <script defer src="https://api.mapbox.com/mapbox-gl-js/v3.18.1/mapbox-gl.js"></script>
+      <script defer src="/js/map.js"></script>
+    <% } %>
+    <p class="mt-2"><a href="https://www.openstreetmap.org/search?query=<%= encodeURIComponent(listing.location + ', ' + listing.country) %>">Find <%= listing.location %> on OpenStreetMap</a></p>
+  </section>
+</article>

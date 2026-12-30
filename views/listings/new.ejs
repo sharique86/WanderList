@@ -1,0 +1,5 @@
+<% layout("layouts/boilerplate") %>
+<section class="mx-auto my-4 listing-form">
+  <h1 class="h3">Create a new listing</h1>
+  <%- include("form.ejs", { listing: {}, action: "/listings", submitLabel: "Add listing" }) %>
+</section>

@@ -1,0 +1,6 @@
+<% for (const message of success) { %>
+  <div class="alert alert-success mt-3" role="status"><%= message %></div>
+<% } %>
+<% for (const message of error) { %>
+  <div class="alert alert-danger mt-3" role="alert"><%= message %></div>
+<% } %>

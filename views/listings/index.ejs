@@ -1,0 +1,43 @@
+<% layout("layouts/boilerplate") %>
+<h1 class="visually-hidden">All Listings</h1>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+<nav class="category-filters d-flex flex-wrap gap-4 py-4" aria-label="Listing categories"><% categories.forEach((option, i) => { %><a class="text-center text-decoration-none flex-shrink-0 <%= category === option ? 'text-dark border-bottom border-dark' : 'text-secondary' %>" href="/listings?q=<%= encodeURIComponent(query) %>&category=<%= encodeURIComponent(option) %>"><i class="fa-solid <%= ['fa-fire','fa-bed','fa-city','fa-mountain','fa-chess-rook','fa-person-swimming','fa-campground','fa-tractor','fa-snowflake','fa-umbrella-beach'][i] %>" aria-hidden="true"></i><span class="d-block small"><%= option %></span></a><% }); %></nav>
+<% if (allListings.length) { %><div class="tax-switch border rounded-3 px-3 py-2 d-flex align-items-center gap-3"><label class="form-check-label" for="tax-toggle">Show nightly total with 18% tax</label><div class="form-check form-switch mb-0"><input type="checkbox" class="form-check-input" id="tax-toggle" role="switch"></div></div><% } %></div>
+<form class="row g-2 mb-3 align-items-end" action="/listings" method="GET">
+  <input type="hidden" name="q" value="<%= query %>">
+ <div class="col-12 col-sm-4">
+    <label for="category" class="form-label">Category</label>
+    <select class="form-select" name="category" id="category">
+      <option value="">All categories</option>
+      <% for (const option of categories) { %>
+        <option <%= category === option ? "selected" : "" %>><%= option %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-dark">Apply</button></div>
+</form>
+
+<% if (!allListings.length) { %>
+  <p>No listings found. <a href="/listings">See all listings</a>.</p>
+<% } %>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3">
+  <% for (const listing of allListings) { %>
+    <div class="col">
+      <a href="/listings/<%= listing._id %>" class="listing-link text-dark">
+        <div class="card">
+          <img src="<%= listing.image?.url || fallbackImage %>" class="card-img-top listing-thumbnail" alt="" loading="lazy">
+          <div class="card-body">
+            <p class="card-text pt-2">
+              <strong><%= listing.title %></strong><br>
+              <%= listing.location %>, <%= listing.country %><br>
+              <span data-base-price>₹<%= Number(listing.price).toLocaleString("en-IN") %></span>
+              <span data-tax-price hidden>₹<%= (listing.price * 1.18).toLocaleString("en-IN", { maximumFractionDigits: 2 }) %></span>
+              / night
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+  <% } %>
+</div>
